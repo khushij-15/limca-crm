@@ -68,6 +68,22 @@ export default function App() {
     init();
   }, []);
 
+  // Handle Android hardware back button
+useEffect(() => {
+function handlePopState() {
+  if (modal) { setModal(null); return; }
+  if (page !== "dashboard") { setPage("dashboard"); return; }
+  // on dashboard — log out for staff/receptionist, do nothing for admin
+  if (user?.role !== "admin") doLogout();
+  else window.history.pushState(null, "", window.location.href);
+}
+
+  // Push a state so back button has something to pop
+  window.history.pushState(null, "", window.location.href);
+  window.addEventListener("popstate", handlePopState);
+  return () => window.removeEventListener("popstate", handlePopState);
+}, [page, modal]);
+
   // Load ALL data after login
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -313,7 +329,7 @@ export default function App() {
               {loginRole === "admin" && (
                 <div style={{ marginBottom: 12 }}>
                   <input className="inp"
-                    style={{ border: "1.5px solid rgba(255,255,255,0.4)", color: "#fff", marginBottom: 10, caretColor: "#fff" }}
+                    style={{ border: "1.5px solid rgba(255,255,255,0.4)", color: "#333333", marginBottom: 10, caretColor: "#fff" }}
                     type="password" value={loginPass}
                     onChange={e => setLoginPass(e.target.value)}
                     placeholder="Enter admin password"
