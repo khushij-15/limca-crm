@@ -1,0 +1,33 @@
+{
+  "name": "LIMCA Mumbai CRM",
+  "short_name": "LIMCA CRM",
+  "description": "Clinic Appointment Manager for LIMCA Mumbai",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#006D77",
+  "theme_color": "#006D77",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow"
+    }
+  ],
+  "categories": ["medical", "productivity", "business"]
+}
