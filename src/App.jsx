@@ -59,10 +59,10 @@ export default function App() {
       if (cfg.data) setAdminCfg(cfg.data);
       setData(prev => ({
         ...prev,
-        receptionists: recs.data      || [],
-        appointments:  appts.data     || [],
-        clients:       clients.data   || [],
-        services:      services.data  || [],
+        receptionists: recs.data     || [],
+        appointments:  appts.data    || [],
+        clients:       clients.data  || [],
+        services:      services.data || [],
       }));
     }
     init();
@@ -252,6 +252,14 @@ export default function App() {
       </div>
     </>
   );
+  function formatTime12Hour(time) {
+    if (!time) return "";
+    const [hours, minutes] = time.split(":");
+    const h = parseInt(hours, 10);
+    const period = h >= 12 ? "PM" : "AM";
+    const hour12 = h % 12 || 12;
+    return `${hour12}:${minutes} ${period}`;
+  }
 
   // ── Login ───────────────────────────────────────────────────────────────────
   if (!user) {
@@ -265,19 +273,109 @@ export default function App() {
         <div className="crm-root">
           <Toast toast={toast} />
           <div className="login-screen">
-            <div className="login-header">
-              <div className="login-logo"><span>LM</span></div>
-              <h1>{adminCfg.clinic_name}</h1>
-              <p>Clinic Appointment Manager</p>
-            </div>
-            <div className="login-card">
-              <h2>Welcome 👋</h2>
-              <p>Select your role to continue</p>
 
-              {/* Today's appointments — shown first */}
-              {todayAppts.length > 0 && (
-                <div style={{ marginBottom: 20, marginTop: 8 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "#4A5568", marginBottom: 10 }}>
+        {/* TOP TEAL SECTION — same topnav style as every page */}
+        <div className="topnav" style={{ position: "relative" }}>
+          <div className="topnav-left">
+            <div className="nav-logo"><span>LM</span></div>
+            <div>
+              <div className="nav-title">{adminCfg.clinic_name}</div>
+              <div className="nav-sub">Clinic Appointment Manager</div>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ background: "#006D77", paddingBottom: 28, paddingLeft: 20, paddingRight: 20, paddingTop: 16 }}>
+
+              {/* Role selector */}
+              <div style={{ marginBottom: 16 }}>
+                <div className="role-grid">
+                  {[["admin","👑","Super Admin"],["receptionist","🗂️","Receptionist"],["staff","💆","Staff"]].map(([r,ic,lb]) => (
+                    <div key={r}
+                      style={{
+                        padding: "12px 8px", borderRadius: 10, textAlign: "center", cursor: "pointer",
+                        background: loginRole === r ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.1)",
+                        border: loginRole === r ? "2px solid #fff" : "2px solid rgba(255,255,255,0.2)",
+                        transition: "all .2s",
+                      }}
+                      onClick={() => {
+                        if (r === "staff") { setUser({ name: "Staff", role: "staff" }); return; }
+                        setLoginRole(r); setSelRecep(null);
+                      }}>
+                      <div style={{ fontSize: 20, marginBottom: 4 }}>{ic}</div>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: "#fff" }}>{lb}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Admin password */}
+              {loginRole === "admin" && (
+                <div style={{ marginBottom: 12 }}>
+                  <input className="inp"
+                    style={{ border: "1.5px solid rgba(255,255,255,0.4)", color: "#fff", marginBottom: 10, caretColor: "#fff" }}
+                    type="password" value={loginPass}
+                    onChange={e => setLoginPass(e.target.value)}
+                    placeholder="Enter admin password"
+                    onKeyDown={e => e.key === "Enter" && doLogin()} />
+                  <button className="btn-primary"
+                    style={{ background: "#fff", color: "#006D77", fontWeight: 800 }}
+                    onClick={doLogin}>
+                    Sign In →
+                  </button>
+                </div>
+              )}
+
+              {/* Receptionist name picker */}
+              {loginRole === "receptionist" && (
+                <div style={{ marginBottom: 8 }}>
+                  {data.receptionists.length === 0 ? (
+                    <div style={{ color: "rgba(255,255,255,0.7)", fontSize: 13, padding: 12, textAlign: "center" }}>
+                      No receptionists added yet. Admin can add them.
+                    </div>
+                  ) : (
+                    data.receptionists.map(r => (
+                      <div key={r.id}
+                        style={{
+                          background: selRecep === r.name ? "rgba(255,255,255,0.25)" : "rgba(255,255,255,0.1)",
+                          border: selRecep === r.name ? "2px solid #fff" : "2px solid rgba(255,255,255,0.2)",
+                          borderRadius: 10, padding: "12px 16px", marginBottom: 8,
+                          display: "flex", alignItems: "center", gap: 12, cursor: "pointer",
+                        }}
+                        onClick={() => {
+                          setSelRecep(r.name);
+                          setUser({ name: r.name, role: "receptionist", receptionistName: r.name });
+                        }}>
+                        <div style={{
+                          width: 36, height: 36, borderRadius: "50%", background: "#805AD5",
+                          display: "flex", alignItems: "center", justifyContent: "center",
+                          fontSize: 14, fontWeight: 700, color: "#fff", flexShrink: 0,
+                        }}>
+                          {initials(r.name)}
+                        </div>
+                        <div style={{ fontWeight: 700, fontSize: 15, color: "#fff" }}>{r.name}</div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {/* Staff info */}
+              {loginRole === "staff" && (
+                <div style={{
+                  background: "rgba(255,255,255,0.1)", borderRadius: 10, padding: 14,
+                  fontSize: 13, color: "rgba(255,255,255,0.85)", textAlign: "center",
+                }}>
+                  💆 Staff can view all appointments.<br />Booking is done by reception.
+                </div>
+              )}
+            </div>
+
+            {/* BOTTOM WHITE CARD — today's appointments */}
+            <div className="login-card" style={{ paddingTop: 20 }}>
+              {todayAppts.length > 0 ? (
+                <>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#4A5568", marginBottom: 12 }}>
                     📅 Today's Appointments ({todayAppts.length})
                   </div>
                   {todayAppts.map(a => {
@@ -290,91 +388,25 @@ export default function App() {
                     return (
                       <div key={a.id} style={{
                         background: "#F8F4EF", borderRadius: 10, padding: "10px 14px",
-                        marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "space-between"
+                        marginBottom: 8, display: "flex", alignItems: "center", justifyContent: "space-between",
                       }}>
                         <div>
                           <div style={{ fontSize: 14, fontWeight: 700 }}>{c.name}</div>
                           <div style={{ fontSize: 12, color: "#718096" }}>{svcName}</div>
                         </div>
-                        <div style={{ fontSize: 13, fontWeight: 700, color: "#006D77" }}>⏰ {a.time}</div>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: "#006D77" }}>⏰ {formatTime12Hour(a.time)}</div>
                       </div>
                     );
                   })}
-                  <div style={{ height: 1, background: "#E2E8F0", margin: "16px 0" }} />
+                </>
+              ) : (
+                <div style={{ textAlign: "center", padding: "24px 0", color: "#718096" }}>
+                  <div style={{ fontSize: 32, marginBottom: 8 }}>📭</div>
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>No appointments today</div>
                 </div>
-              )}
-
-              {/* Role selector */}
-              <div style={{ marginBottom: 22 }}>
-                <label style={{ fontSize: 13, fontWeight: 600, color: "#4A5568", marginBottom: 8, display: "block" }}>
-                  I am a
-                </label>
-                <div className="role-grid">
-                  {[["admin","👑","Super Admin"],["receptionist","🗂️","Receptionist"],["staff","💆","Staff"]].map(([r,ic,lb]) => (
-                    <div key={r} className={`role-btn ${loginRole === r ? "sel" : ""}`}
-                      onClick={() => {
-                        if (r === "staff") {
-                          setUser({ name: "Staff", role: "staff" });
-                          return;
-                        }
-                        setLoginRole(r);
-                        setSelRecep(null);
-                      }}>
-                      <div className="role-icon">{ic}</div>
-                      <div className="role-name">{lb}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Admin password */}
-              {loginRole === "admin" && (
-                <div className="inp-group">
-                  <label>Password</label>
-                  <input className="inp" type="password" value={loginPass}
-                    onChange={e => setLoginPass(e.target.value)}
-                    placeholder="Enter admin password"
-                    onKeyDown={e => e.key === "Enter" && doLogin()} />
-                </div>
-              )}
-
-              {/* Receptionist name picker */}
-              {loginRole === "receptionist" && (
-                <div className="inp-group">
-                  <label>Select your name</label>
-                  <div className="staff-list">
-                    {data.receptionists.length === 0 ? (
-                      <div style={{ color: "#718096", fontSize: 13, padding: 12 }}>
-                        No receptionists added yet. Admin can add them.
-                      </div>
-                    ) : (
-                      data.receptionists.map(r => (
-                        <div key={r.id} className={`staff-card ${selRecep === r.name ? "sel" : ""}`}
-                          onClick={() => {
-                            setSelRecep(r.name);
-                            setUser({ name: r.name, role: "receptionist", receptionistName: r.name });
-                          }}>
-                          <div className="staff-avt" style={{ background: "#805AD5" }}>{initials(r.name)}</div>
-                          <div style={{ fontWeight: 700, fontSize: 15 }}>{r.name}</div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Staff info */}
-              {loginRole === "staff" && (
-                <div style={{ background: "#EBF5F6", borderRadius: 10, padding: 14, marginBottom: 16, fontSize: 13, color: "#4A5568" }}>
-                  💆 Staff can view all appointments. Booking is done by reception.
-                </div>
-              )}
-
-              {/* Sign in button — only for admin */}
-              {loginRole === "admin" && (
-                <button className="btn-primary" onClick={doLogin}>Sign In →</button>
               )}
             </div>
+
           </div>
         </div>
       </>
