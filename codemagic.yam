@@ -1,0 +1,29 @@
+workflows:
+  android:
+    name: LIMCA CRM Android
+    max_build_duration: 60
+
+    environment:
+      node: latest
+
+    scripts:
+      - name: Install dependencies
+        script: npm install
+
+      - name: Build React app
+        script: npm run build
+
+      - name: Sync Capacitor
+        script: npx cap sync android
+
+      - name: Set Android SDK location
+        script: |
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/android/local.properties"
+
+      - name: Build APK
+        script: |
+          cd android
+          ./gradlew assembleDebug
+
+    artifacts:
+      - android/app/build/outputs/apk/debug/app-debug.apk
