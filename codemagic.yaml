@@ -5,6 +5,7 @@ workflows:
 
     environment:
       node: latest
+      java: 21
 
     scripts:
       - name: Install dependencies
@@ -25,5 +26,6 @@ workflows:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
     artifacts:
       - android/app/build/outputs/apk/debug/app-debug.apk
